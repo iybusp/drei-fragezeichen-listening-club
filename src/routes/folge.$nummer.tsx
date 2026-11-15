@@ -130,7 +130,7 @@ function EpisodePage() {
                   </div>
                 )}
                 <Button className="mt-4 w-full" variant="secondary" onClick={() => setOpen(true)}>
-                  {listened ? "Nochmal eintragen…" : "Bewerten oder eintragen…"}
+                  {listened ? "Bewertung ändern…" : "Bewerten oder eintragen…"}
                 </Button>
                 <LogDialog open={open} onOpenChange={setOpen} episode={ep} userId={user.id} hasLoggedBefore={listened} />
               </>

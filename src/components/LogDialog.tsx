@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
 import { StarsInput } from "./Stars";
 import { EpisodeCover } from "./EpisodeCover";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,20 +31,30 @@ export function LogDialog({
   const [liked, setLiked] = useState(false);
   const [review, setReview] = useState("");
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [relisten, setRelisten] = useState(hasLoggedBefore);
+  const [existing, setExisting] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    supabase.from("logs").select("rating, liked, review, listened_on").eq("user_id", userId).eq("episode_number", episode.number).maybeSingle().then(({ data }) => {
+      setExisting(!!data);
+      setRating(data?.rating ?? null);
+      setLiked(data?.liked ?? false);
+      setReview(data?.review ?? "");
+      setDate(data?.listened_on ?? new Date().toISOString().slice(0, 10));
+    });
+  }, [open, userId, episode.number]);
   const [saving, setSaving] = useState(false);
 
   async function save() {
     setSaving(true);
-    const { error } = await supabase.from("logs").insert({
+    const { error } = await supabase.from("logs").upsert({
       user_id: userId,
       episode_number: episode.number,
       listened_on: date,
       rating,
       liked,
       review: review.trim() || null,
-      is_relisten: relisten,
-    });
+    }, { onConflict: "user_id,episode_number" });
     if (!error) {
       await supabase.from("watchlist").delete().eq("user_id", userId).eq("episode_number", episode.number);
     }
@@ -56,9 +65,6 @@ export function LogDialog({
     }
     toast.success("Ins Tagebuch eingetragen");
     qc.invalidateQueries();
-    setRating(null);
-    setLiked(false);
-    setReview("");
     onOpenChange(false);
   }
 
@@ -81,9 +87,6 @@ export function LogDialog({
                 <Label htmlFor="date" className="text-xs text-muted-foreground">Gehört am</Label>
                 <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-8 w-40" />
               </div>
-              <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Checkbox checked={relisten} onCheckedChange={(v) => setRelisten(!!v)} /> Schon mal gehört
-              </label>
             </div>
             <Textarea placeholder="Rezension schreiben…" value={review} onChange={(e) => setReview(e.target.value)} rows={4} />
             <div className="flex items-center justify-between">
@@ -97,7 +100,7 @@ export function LogDialog({
               </button>
             </div>
             <div className="flex justify-end">
-              <Button onClick={save} disabled={saving}>{saving ? "Speichern…" : "Speichern"}</Button>
+              <Button onClick={save} disabled={saving}>{saving ? "Speichern…" : existing || hasLoggedBefore ? "Aktualisieren" : "Speichern"}</Button>
             </div>
           </div>
         </div>

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/u/$username")({
           { title: `${loaderData.name} – Hörboxd` },
           { name: "description", content: `${loaderData.name} hat ${loaderData.count} Die drei ??? Folgen eingetragen.` },
           { property: "og:title", content: `${loaderData.name} auf Hörboxd` },
-          { property: "og:description", content: `Top 4, Tagebuch und Rezensionen von ${loaderData.name}.` },
+          { property: "og:description", content: `Top 3, Tagebuch und Rezensionen von ${loaderData.name}.` },
         ]
       : [{ title: "Profil nicht gefunden – Hörboxd" }, { name: "robots", content: "noindex" }],
   }),
@@ -89,9 +89,9 @@ function ProfilePage() {
       </header>
 
       <section className="mt-8">
-        <h2 className="section-title">Top 4</h2>
-        <div className="grid max-w-3xl grid-cols-4 gap-3">
-          {[1, 2, 3, 4].map((pos) => {
+        <h2 className="section-title">Top 3</h2>
+        <div className="grid max-w-2xl grid-cols-3 gap-3">
+          {[1, 2, 3].map((pos) => {
             const f = favorites.find((x) => x.position === pos);
             return f?.episodes ? (
               <EpisodeCover key={pos} episode={f.episodes} size={400} />
@@ -100,7 +100,7 @@ function ProfilePage() {
             );
           })}
         </div>
-        {isMe && favorites.length < 4 && (
+        {isMe && favorites.length < 3 && (
           <p className="mt-2 text-xs text-muted-foreground">
             Wähle deine Lieblingsfolgen in den <Link to="/einstellungen" className="text-q-blue hover:underline">Einstellungen</Link>.
           </p>

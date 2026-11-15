@@ -16,9 +16,9 @@ export const Route = createFileRoute("/einstellungen")({
   head: () => ({
     meta: [
       { title: "Einstellungen – Hörboxd" },
-      { name: "description", content: "Bearbeite dein Profil und deine Top 4." },
+      { name: "description", content: "Bearbeite dein Profil und deine Top 3." },
       { property: "og:title", content: "Einstellungen – Hörboxd" },
-      { property: "og:description", content: "Profil und Top 4 bearbeiten." },
+      { property: "og:description", content: "Profil und Top 3 bearbeiten." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -31,14 +31,14 @@ function Settings() {
   const { data: episodes = [] } = useQuery(episodesQuery());
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
-  const [top, setTop] = useState<(number | null)[]>([null, null, null, null]);
+  const [top, setTop] = useState<(number | null)[]>([null, null, null]);
 
   useEffect(() => {
     if (!profile) return;
     setName(profile.display_name ?? "");
     setBio(profile.bio ?? "");
     supabase.from("favorites").select("position, episode_number").eq("user_id", profile.id).then(({ data }) => {
-      const t: (number | null)[] = [null, null, null, null];
+      const t: (number | null)[] = [null, null, null];
       (data ?? []).forEach((f) => (t[f.position - 1] = f.episode_number));
       setTop(t);
     });
@@ -72,8 +72,8 @@ function Settings() {
         <div className="space-y-1"><Label>Über mich</Label><Textarea value={bio} onChange={(e) => setBio(e.target.value)} /></div>
       </div>
       <div>
-        <h2 className="section-title">Top 4 Lieblingsfolgen</h2>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <h2 className="section-title">Top 3 Lieblingsfolgen</h2>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {top.map((n, i) => {
             const ep = episodes.find((e) => e.number === n);
             return (

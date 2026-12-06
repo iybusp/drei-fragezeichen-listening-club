@@ -6,6 +6,8 @@ import { nitro } from "nitro/vite";
 
 // Nitro picks the hosting target automatically (e.g. Vercel when built there, Node locally).
 export default defineConfig({
+  // Bildoptimierung von Vercel nur nutzen, wenn wirklich auf Vercel gebaut wird
+  define: { __VERCEL_IMAGES__: JSON.stringify(!!process.env["VERCEL"]) },
   server: { host: "127.0.0.1", port: 8080 },
   resolve: {
     tsconfigPaths: true,
@@ -21,7 +23,22 @@ export default defineConfig({
         client: { files: ["**/server/**"], specifiers: ["server-only"] },
       },
     }),
-    nitro(),
+    nitro({
+      vercel: {
+        config: {
+          version: 3,
+          // Verkleinert die großen Cover von dreimetadaten.de (siehe coverUrl in src/lib/data.ts)
+          images: {
+            sizes: [64, 128, 256, 384, 640, 1080],
+            domains: ["dreimetadaten.de"],
+            remotePatterns: [],
+            formats: ["image/webp"],
+            minimumCacheTTL: 60 * 60 * 24 * 30,
+            dangerouslyAllowSVG: false,
+          },
+        },
+      },
+    }),
     viteReact(),
   ],
 });

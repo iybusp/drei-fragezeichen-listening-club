@@ -17,6 +17,7 @@ export type Database = {
       episodes: {
         Row: {
           author: string | null
+          chapters: Json | null
           cover_path: string | null
           description: string | null
           duration_minutes: number | null
@@ -29,6 +30,7 @@ export type Database = {
         }
         Insert: {
           author?: string | null
+          chapters?: Json | null
           cover_path?: string | null
           description?: string | null
           duration_minutes?: number | null
@@ -41,6 +43,7 @@ export type Database = {
         }
         Update: {
           author?: string | null
+          chapters?: Json | null
           cover_path?: string | null
           description?: string | null
           duration_minutes?: number | null

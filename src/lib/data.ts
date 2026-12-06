@@ -11,27 +11,32 @@ export type Episode = {
   cover_path: string | null;
   script_author: string | null;
   speakers: { role: string; speaker: string }[] | null;
-  links: Partial<Record<StreamingService, string>> | null;
+  links: Partial<Record<EpisodeLink, string>> | null;
+  chapters: { title: string; start: number; end: number; part?: string }[] | null;
 };
 
-export type StreamingService = "spotify" | "appleMusic" | "amazonMusic" | "youTubeMusic" | "deezer" | "bookbeat";
+export type EpisodeLink = "dreifragezeichen" | "spotify" | "appleMusic" | "amazonMusic";
 
-export const STREAMING_LABELS: Record<StreamingService, string> = {
+export const LINK_LABELS: Record<EpisodeLink, string> = {
+  dreifragezeichen: "dreifragezeichen.de",
   spotify: "Spotify",
   appleMusic: "Apple Music",
   amazonMusic: "Amazon Music",
-  youTubeMusic: "YouTube Music",
-  deezer: "Deezer",
-  bookbeat: "BookBeat",
 };
+
+// Breiten, die Vercels Bildoptimierung erlaubt (siehe vite.config.ts)
+export const COVER_WIDTHS = [64, 128, 256, 384, 640, 1080];
 
 export function coverUrl(path: string | null | undefined, size = 400) {
   if (!path) return "";
-  // Volle URL (z. B. Cover von dreifragezeichen.de für neue Folgen)
-  if (/^https?:\/\//.test(path)) return path;
-  // Neuere iTunes-Cover enden auf einen Dateinamen, ältere auf eine ID
-  const base = /\.(jpe?g|png|tiff?)$/i.test(path) ? path : `${path}/source`;
-  return `https://is1-ssl.mzstatic.com/image/thumb/${base}/${size}x${size}bb.jpg`;
+  if (/^https?:\/\//.test(path)) {
+    // Die Cover von dreimetadaten.de sind große PNGs (2048 px). Auf Vercel lassen wir sie verkleinern.
+    if (!__VERCEL_IMAGES__) return path;
+    const w = COVER_WIDTHS.find((x) => x >= size) ?? COVER_WIDTHS[COVER_WIDTHS.length - 1];
+    return `/_vercel/image?url=${encodeURIComponent(path)}&w=${w}&q=80`;
+  }
+  // Alte iTunes-Pfade (falls die Datenbank noch nicht aktualisiert ist)
+  return `https://is1-ssl.mzstatic.com/image/thumb/${path}/source/${size}x${size}bb.jpg`;
 }
 
 export function fullTitle(e: Pick<Episode, "title">) {
@@ -191,6 +196,14 @@ export function formatDuration(min: number | null) {
 
 export function isUpcoming(e: Pick<Episode, "release_date">) {
   return !!e.release_date && e.release_date > new Date().toISOString().slice(0, 10);
+}
+
+export function formatTime(ms: number) {
+  const t = Math.floor(ms / 1000);
+  const h = Math.floor(t / 3600);
+  const m = Math.floor((t % 3600) / 60);
+  const sec = String(t % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${sec}` : `${m}:${sec}`;
 }
 
 export function formatDate(d: string) {

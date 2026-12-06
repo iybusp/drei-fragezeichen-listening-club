@@ -1,10 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Eye, Heart, Clock, Plus, Check, CalendarClock, ExternalLink } from "lucide-react";
+import { Eye, Heart, Clock, Plus, Check, CalendarClock } from "lucide-react";
 import { toast } from "sonner";
-import { episodeQuery, episodeLogsQuery, myEpisodeStateQuery, coverUrl, fullTitle, formatDuration, formatDate, isUpcoming, STREAMING_LABELS, type StreamingService } from "@/lib/data";
+import { episodeQuery, episodeLogsQuery, myEpisodeStateQuery, coverUrl, fullTitle, formatDuration, formatDate, isUpcoming, formatTime, LINK_LABELS, type EpisodeLink } from "@/lib/data";
 import { EpisodeCover } from "@/components/EpisodeCover";
+import { LinkIcon } from "@/components/LinkIcon";
 import { ReviewCard } from "@/components/ReviewCard";
 import { LogDialog } from "@/components/LogDialog";
 import { StarsDisplay } from "@/components/Stars";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/folge/$nummer")({
     const ep = await context.queryClient.ensureQueryData(episodeQuery(n));
     if (!ep) throw notFound();
     await context.queryClient.ensureQueryData(episodeLogsQuery(n));
-    return { title: fullTitle(ep), description: ep.description ?? "", image: coverUrl(ep.cover_path, 600) };
+    return { title: fullTitle(ep), description: ep.description ?? "", image: ep.cover_path?.startsWith("http") ? ep.cover_path : coverUrl(ep.cover_path, 600) };
   },
   head: ({ loaderData }) => ({
     meta: loaderData
@@ -56,7 +57,8 @@ function EpisodePage() {
   const myRating = mine?.logs.find((l) => l.rating)?.rating ?? null;
   const upcoming = isUpcoming(ep);
   const speakers = ep.speakers ?? [];
-  const streaming = Object.entries(ep.links ?? {}).filter(([k, v]) => v && k in STREAMING_LABELS) as [StreamingService, string][];
+  const links = (Object.keys(LINK_LABELS) as EpisodeLink[]).filter((k) => ep.links?.[k]).map((k) => [k, ep.links![k]!] as const);
+  const chapters = ep.chapters ?? [];
 
   async function toggleWatchlist() {
     if (!user) return;
@@ -120,6 +122,26 @@ function EpisodePage() {
             </section>
           )}
 
+          {chapters.length > 0 && (
+            <section className="mt-10">
+              <h2 className="section-title">Kapitel</h2>
+              <ol className="max-w-prose space-y-1 text-sm">
+                {chapters.map((c, i) => (
+                  <li key={i}>
+                    {c.part && c.part !== chapters[i - 1]?.part && (
+                      <div className={cn("mb-1 font-semibold text-q-white", i > 0 && "mt-4")}>{c.part}</div>
+                    )}
+                    <div className="flex gap-3">
+                      <span className="w-14 shrink-0 tabular-nums text-muted-foreground">{formatTime(c.start)}</span>
+                      <span className="flex-1">{c.title}</span>
+                      <span className="tabular-nums text-muted-foreground">{formatTime(c.end - c.start)}</span>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
           <section className="mt-12">
             <h2 className="section-title">Rezensionen</h2>
             {reviews.length === 0 ? (
@@ -169,20 +191,20 @@ function EpisodePage() {
             )}
           </div>
 
-          {streaming.length > 0 && (
+          {links.length > 0 && (
             <div>
-              <h2 className="section-title">Anhören</h2>
+              <h2 className="section-title">Links</h2>
               <div className="flex flex-wrap gap-2">
-                {streaming.map(([k, url]) => (
+                {links.map(([k, url]) => (
                   <a
                     key={k}
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-full bg-card px-3 py-1 text-xs hover:text-q-white"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1 text-xs hover:text-q-white"
                   >
-                    {STREAMING_LABELS[k]}
-                    <ExternalLink className="size-3" />
+                    <LinkIcon type={k} />
+                    {LINK_LABELS[k]}
                   </a>
                 ))}
               </div>

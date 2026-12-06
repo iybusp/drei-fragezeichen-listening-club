@@ -6,6 +6,7 @@ import { ReviewCard } from "@/components/ReviewCard";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { Heart, Headphones } from "lucide-react";
+import { Avatar } from "@/components/Avatar";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -123,7 +124,10 @@ function Home() {
                   l.episodes ? (
                     <div key={l.id}>
                       <EpisodeCover episode={l.episodes} size={200} />
-                      <div className="mt-1 truncate text-[11px] text-muted-foreground">{l.profiles?.display_name ?? l.profiles?.username}</div>
+                      <div className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <Avatar avatar={l.profiles?.avatar} name={l.profiles?.display_name ?? l.profiles?.username ?? "?"} size={16} />
+                        <span className="truncate">{l.profiles?.display_name ?? l.profiles?.username}</span>
+                      </div>
                     </div>
                   ) : null,
                 )}

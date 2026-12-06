@@ -75,7 +75,7 @@ export const episodeQuery = (n: number) =>
   });
 
 const LOG_SELECT =
-  "id, user_id, episode_number, listened_on, rating, liked, review, is_relisten, created_at, profiles(username, display_name), episodes(number, title, cover_path)";
+  "id, user_id, episode_number, listened_on, rating, liked, review, is_relisten, created_at, profiles(username, display_name, avatar), episodes(number, title, cover_path)";
 
 export type LogRow = {
   id: string;
@@ -87,7 +87,7 @@ export type LogRow = {
   review: string | null;
   is_relisten: boolean;
   created_at: string;
-  profiles: { username: string; display_name: string | null } | null;
+  profiles: { username: string; display_name: string | null; avatar: string | null } | null;
   episodes: { number: number; title: string; cover_path: string | null } | null;
 };
 
@@ -138,7 +138,14 @@ export const feedQuery = (userIds: string[]) =>
     },
   });
 
-export type Profile = { id: string; username: string; display_name: string | null; bio: string | null; created_at: string };
+export type Profile = {
+  id: string;
+  username: string;
+  display_name: string | null;
+  bio: string | null;
+  avatar: string | null;
+  created_at: string;
+};
 
 export const profileQuery = (username: string) =>
   queryOptions({
@@ -152,16 +159,16 @@ export const profileQuery = (username: string) =>
         supabase.from("logs").select(LOG_SELECT).eq("user_id", id).order("listened_on", { ascending: false }).order("created_at", { ascending: false }),
         supabase.from("favorites").select("position, episodes(number, title, cover_path)").eq("user_id", id).order("position"),
         supabase.from("watchlist").select("created_at, episodes(number, title, cover_path)").eq("user_id", id).order("created_at", { ascending: false }),
-        supabase.from("follows").select("follower_id, profiles!follows_follower_id_fkey(username, display_name)").eq("following_id", id),
-        supabase.from("follows").select("following_id, profiles!follows_following_id_fkey(username, display_name)").eq("follower_id", id),
+        supabase.from("follows").select("follower_id, profiles!follows_follower_id_fkey(username, display_name, avatar)").eq("following_id", id),
+        supabase.from("follows").select("following_id, profiles!follows_following_id_fkey(username, display_name, avatar)").eq("follower_id", id),
       ]);
       return {
         profile: profile as Profile,
         logs: (logs.data ?? []) as unknown as LogRow[],
         favorites: (favs.data ?? []) as unknown as { position: number; episodes: Episode }[],
         watchlist: (watch.data ?? []) as unknown as { episodes: Episode }[],
-        followers: (followers.data ?? []) as unknown as { follower_id: string; profiles: { username: string; display_name: string | null } }[],
-        following: (following.data ?? []) as unknown as { following_id: string; profiles: { username: string; display_name: string | null } }[],
+        followers: (followers.data ?? []) as unknown as { follower_id: string; profiles: { username: string; display_name: string | null; avatar: string | null } }[],
+        following: (following.data ?? []) as unknown as { following_id: string; profiles: { username: string; display_name: string | null; avatar: string | null } }[],
       };
     },
   });

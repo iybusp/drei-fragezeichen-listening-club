@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EpisodeCover } from "@/components/EpisodeCover";
 import { FAVORITE_EMPTY_BORDERS, FAVORITE_RINGS } from "@/lib/favorites";
+import { Avatar } from "@/components/Avatar";
+import { AvatarPicker } from "@/components/AvatarPicker";
 
 export const Route = createFileRoute("/einstellungen")({
   head: () => ({
@@ -33,6 +35,7 @@ function Settings() {
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
   const [top, setTop] = useState<(number | null)[]>([null, null, null]);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   useEffect(() => {
     if (!profile) return;
@@ -68,6 +71,11 @@ function Settings() {
   return (
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-10">
       <h1 className="text-3xl font-bold">Einstellungen</h1>
+      <div className="flex items-center gap-4">
+        <Avatar avatar={profile.avatar} name={profile.display_name ?? profile.username} size={64} />
+        <Button variant="secondary" size="sm" onClick={() => setPickerOpen(true)}>Profilbild ändern</Button>
+        <AvatarPicker userId={profile.id} current={profile.avatar} open={pickerOpen} onOpenChange={setPickerOpen} />
+      </div>
       <div className="space-y-3">
         <div className="space-y-1"><Label>Anzeigename</Label><Input maxLength={50} value={name} onChange={(e) => setName(e.target.value)} /></div>
         <div className="space-y-1"><Label>Über mich</Label><Textarea maxLength={1000} value={bio} onChange={(e) => setBio(e.target.value)} /></div>

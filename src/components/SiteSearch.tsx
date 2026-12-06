@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { episodesQuery, splitNames, type Episode } from "@/lib/data";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { Avatar } from "./Avatar";
 
 // Suchleiste in der Kopfleiste mit Vorschlagsliste (Folgen, Personen, User).
 
@@ -13,6 +14,7 @@ type Suggestion = {
   key: string;
   label: string;
   type: "Folge" | "Sprecher" | "Autor" | "Skriptautor" | "User";
+  avatar?: { avatar: string | null; name: string };
   go: () => void;
 };
 
@@ -70,7 +72,7 @@ export function SiteSearch() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("username, display_name")
+        .select("username, display_name, avatar")
         .or(`username.ilike.%${userNeedle}%,display_name.ilike.%${userNeedle}%`)
         .limit(MAX_USERS);
       if (error) throw error;
@@ -109,6 +111,7 @@ export function SiteSearch() {
             ? `${u.display_name} (@${u.username})`
             : `@${u.username}`,
         type: "User" as const,
+        avatar: { avatar: u.avatar, name: u.display_name ?? u.username },
         go: () => navigate({ to: "/u/$username", params: { username: u.username } }),
       })),
     ];
@@ -180,7 +183,10 @@ export function SiteSearch() {
                     i === active ? "bg-secondary text-q-white" : "text-foreground",
                   )}
                 >
-                  <span className="truncate">{s.label}</span>
+                  <span className="flex min-w-0 items-center gap-2">
+                    {s.avatar && <Avatar avatar={s.avatar.avatar} name={s.avatar.name} size={20} />}
+                    <span className="truncate">{s.label}</span>
+                  </span>
                   <span className="shrink-0 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
                     {s.type}
                   </span>

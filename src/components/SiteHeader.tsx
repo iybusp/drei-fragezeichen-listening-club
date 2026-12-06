@@ -21,10 +21,12 @@ export function SiteHeader() {
         <Link to="/">
           <Logo />
         </Link>
-        <nav className="ml-auto flex items-center gap-5">
+        <nav className="flex items-center border-l border-border pl-6">
           <Link to="/folgen" className={navCls} activeProps={{ className: "text-q-white" }}>
-            Folgen
+            Alle Folgen
           </Link>
+        </nav>
+        <div className="ml-auto flex items-center gap-5">
           {user && profile ? (
             <DropdownMenu>
               <DropdownMenuTrigger className={`${navCls} flex items-center gap-1`}>
@@ -54,7 +56,7 @@ export function SiteHeader() {
               <Link to="/auth">Anmelden</Link>
             </Button>
           )}
-        </nav>
+        </div>
       </div>
     </header>
   );

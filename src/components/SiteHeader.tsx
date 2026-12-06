@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Logo } from "./Logo";
+import { SiteSearch } from "./SiteSearch";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ export function SiteHeader() {
           </Link>
         </nav>
         <div className="ml-auto flex items-center gap-5">
+          <SiteSearch />
           {user && profile ? (
             <DropdownMenu>
               <DropdownMenuTrigger className={`${navCls} flex items-center gap-1`}>

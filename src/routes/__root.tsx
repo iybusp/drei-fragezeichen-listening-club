@@ -124,6 +124,11 @@ function RootComponent() {
         </main>
         <footer className="mt-20 border-t border-border py-8 text-center text-xs text-muted-foreground">
           Fan-Projekt · Nicht offiziell mit Europa oder Kosmos verbunden
+          <div className="mt-1">
+            Folgendaten von{" "}
+            <a href="https://dreimetadaten.de" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">dreimetadaten.de</a>{" "}
+            (<a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener noreferrer" className="underline hover:text-foreground">CC BY 4.0</a>)
+          </div>
         </footer>
         <Toaster />
       </AuthProvider>

@@ -17,29 +17,41 @@ export type Database = {
       episodes: {
         Row: {
           author: string | null
+          chapters: Json | null
           cover_path: string | null
           description: string | null
           duration_minutes: number | null
           number: number
+          links: Json | null
           release_date: string | null
+          script_author: string | null
+          speakers: Json | null
           title: string
         }
         Insert: {
           author?: string | null
+          chapters?: Json | null
           cover_path?: string | null
           description?: string | null
           duration_minutes?: number | null
           number: number
+          links?: Json | null
           release_date?: string | null
+          script_author?: string | null
+          speakers?: Json | null
           title: string
         }
         Update: {
           author?: string | null
+          chapters?: Json | null
           cover_path?: string | null
           description?: string | null
           duration_minutes?: number | null
           number?: number
+          links?: Json | null
           release_date?: string | null
+          script_author?: string | null
+          speakers?: Json | null
           title?: string
         }
         Relationships: []

@@ -10,9 +10,9 @@ export const Route = createFileRoute("/folgen")({
   head: () => ({
     meta: [
       { title: "Alle Folgen – Hörboxd" },
-      { name: "description", content: "Stöbere durch die klassischen Die drei ??? Hörspielfolgen und finde deinen nächsten Fall." },
+      { name: "description", content: "Stöbere durch alle Die drei ??? Hörspielfolgen und finde deinen nächsten Fall." },
       { property: "og:title", content: "Alle Folgen – Hörboxd" },
-      { property: "og:description", content: "Die klassischen Die drei ??? Hörspiele, sortiert nach Nummer, Bewertung oder Beliebtheit." },
+      { property: "og:description", content: "Alle Die drei ??? Hörspiele, sortiert nach Nummer, Bewertung oder Beliebtheit." },
     ],
   }),
   loader: ({ context }) =>
@@ -28,7 +28,10 @@ function Folgen() {
 
   const list = useMemo(() => {
     const m = new Map(stats.map((s) => [s.number, s]));
-    const f = episodes.filter((e) => `${e.number} ${e.title} ${e.author}`.toLowerCase().includes(q.toLowerCase()));
+    const needle = q.toLowerCase();
+    const f = episodes.filter((e) =>
+      [e.number, e.title, e.author, e.script_author, ...(e.speakers ?? []).map((s) => s.speaker)].join(" ").toLowerCase().includes(needle),
+    );
     if (sort === "rating") f.sort((a, b) => (m.get(b.number)?.avg_rating ?? 0) - (m.get(a.number)?.avg_rating ?? 0));
     if (sort === "beliebt") f.sort((a, b) => (m.get(b.number)?.log_count ?? 0) - (m.get(a.number)?.log_count ?? 0));
     if (sort === "nummer-desc") f.sort((a, b) => b.number - a.number);
@@ -40,7 +43,7 @@ function Folgen() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl font-bold">Folgen</h1>
         <div className="flex gap-2">
-          <Input placeholder="Suchen…" value={q} onChange={(e) => setQ(e.target.value)} className="w-56" />
+          <Input placeholder="Titel, Autor, Sprecher…" value={q} onChange={(e) => setQ(e.target.value)} className="w-56" />
           <Select value={sort} onValueChange={setSort}>
             <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
             <SelectContent>

@@ -209,3 +209,25 @@ export function formatTime(ms: number) {
 export function formatDate(d: string) {
   return new Date(d).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
 }
+
+// Manche Felder enthalten mehrere Namen, z. B. "Reiner Brönneke, Gernot Endemann".
+export function splitNames(value: string | null | undefined) {
+  return (value ?? "").split(",").map((n) => n.trim()).filter(Boolean);
+}
+
+export type PersonCredit = { episode: Episode; jobs: string[] };
+
+// Alle Folgen, an denen eine Person beteiligt war (als Autor, Skriptautor oder Sprecher).
+export function personCredits(episodes: Episode[], name: string): PersonCredit[] {
+  const credits: PersonCredit[] = [];
+  for (const episode of episodes) {
+    const jobs: string[] = [];
+    if (splitNames(episode.author).includes(name)) jobs.push("Buch");
+    if (splitNames(episode.script_author).includes(name)) jobs.push("Hörspielskript");
+    for (const s of episode.speakers ?? []) {
+      if (splitNames(s.speaker).includes(name)) jobs.push(`Sprecher: ${s.role}`);
+    }
+    if (jobs.length) credits.push({ episode, jobs });
+  }
+  return credits.sort((a, b) => b.episode.number - a.episode.number);
+}

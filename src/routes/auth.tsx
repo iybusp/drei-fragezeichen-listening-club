@@ -1,9 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import "@lovable.dev/cloud-auth-js/styles.css";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,10 +52,6 @@ function AuthPage() {
     setBusy(false);
   }
 
-  async function oauth(p: "google" | "lovable") {
-    const r = await lovable.auth.signInWithOAuth(p, { redirect_uri: window.location.origin });
-    if (r.error) toast.error("Anmeldung fehlgeschlagen");
-  }
 
   return (
     <div className="mx-auto flex max-w-sm flex-col items-center px-4 py-16">
@@ -87,13 +81,6 @@ function AuthPage() {
                 {mode === "in" ? "Anmelden" : "Registrieren"}
               </Button>
             </form>
-            <div className="my-4 text-center text-xs text-muted-foreground">oder</div>
-            <div className="space-y-2">
-              <Button variant="secondary" className="w-full" onClick={() => oauth("google")}>Weiter mit Google</Button>
-              <button type="button" className="lovable-auth-button w-full" onClick={() => oauth("lovable")}>
-                Continue with Lovable
-              </button>
-            </div>
             <button className="mt-4 w-full text-center text-xs text-q-blue hover:underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
               {mode === "in" ? "Noch kein Konto? Registrieren" : "Schon ein Konto? Anmelden"}
             </button>

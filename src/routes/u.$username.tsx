@@ -84,7 +84,7 @@ function ProfilePage() {
             [following.length, "Folgt"],
             [followers.length, "Follower"],
           ].map(([v, l]) => (
-            <div key={l as string} className="px-4">
+            <div key={l as string} className="px-3 sm:px-4">
               <dt className="font-display text-xl font-bold text-q-white">{v}</dt>
               <dd className="text-[10px] uppercase tracking-widest text-muted-foreground">{l}</dd>
             </div>
@@ -114,7 +114,7 @@ function ProfilePage() {
       </section>
 
       <Tabs defaultValue="aktivitaet" className="mt-10">
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="aktivitaet">Zuletzt gehört</TabsTrigger>
           <TabsTrigger value="tagebuch">Tagebuch</TabsTrigger>
           <TabsTrigger value="rezensionen">Rezensionen ({reviews.length})</TabsTrigger>

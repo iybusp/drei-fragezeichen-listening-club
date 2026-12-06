@@ -42,10 +42,10 @@ function Folgen() {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-3xl font-bold">Folgen</h1>
-        <div className="flex gap-2">
-          <Input placeholder="Titel, Autor, Sprecher…" value={q} onChange={(e) => setQ(e.target.value)} className="w-56" />
+        <div className="flex w-full gap-2 sm:w-auto">
+          <Input placeholder="Titel, Autor, Sprecher…" value={q} onChange={(e) => setQ(e.target.value)} className="min-w-0 flex-1 sm:w-56 sm:flex-none" />
           <Select value={sort} onValueChange={setSort}>
-            <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-40 shrink-0 sm:w-44"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="nummer">Nummer aufsteigend</SelectItem>
               <SelectItem value="nummer-desc">Nummer absteigend</SelectItem>

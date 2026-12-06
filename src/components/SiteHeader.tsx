@@ -18,24 +18,28 @@ export function SiteHeader() {
   const navCls = "text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-q-white";
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-header/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3 sm:h-16 sm:flex-nowrap sm:gap-6 sm:py-0">
         <Link to="/">
-          <Logo />
+          {/* Auf sehr schmalen Handys (unter 360 px) nur die ???, damit alles in eine Zeile passt */}
+          <Logo textClassName="max-[359px]:hidden" />
         </Link>
-        <nav className="flex items-center border-l border-border pl-6">
-          <Link to="/folgen" className={navCls} activeProps={{ className: "text-q-white" }}>
+        <nav className="flex items-center border-l border-border pl-3 sm:pl-6">
+          <Link to="/folgen" className={`${navCls} whitespace-nowrap`} activeProps={{ className: "text-q-white" }}>
             Alle Folgen
           </Link>
         </nav>
-        <div className="ml-auto flex items-center gap-5">
+        {/* Auf dem Handy rutscht die Suche in eine eigene Zeile unter Logo und Anmelden */}
+        <div className="order-last w-full sm:order-none sm:ml-auto sm:w-auto">
           <SiteSearch />
+        </div>
+        <div className="ml-auto flex items-center sm:ml-0">
           {user && profile ? (
             <DropdownMenu>
               <DropdownMenuTrigger className={`${navCls} flex items-center gap-1`}>
                 <span className="flex size-6 items-center justify-center rounded-full bg-secondary text-[10px] text-q-white">
                   {(profile.display_name ?? profile.username).slice(0, 1).toUpperCase()}
                 </span>
-                {profile.display_name ?? profile.username}
+                <span className="hidden max-w-40 truncate sm:inline">{profile.display_name ?? profile.username}</span>
                 <ChevronDown className="size-3" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">

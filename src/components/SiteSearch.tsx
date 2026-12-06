@@ -17,7 +17,7 @@ type Suggestion = {
 };
 
 const MAX_EPISODES = 5;
-const MAX_PER_PERSON_TYPE = 3;
+const MAX_PER_PERSON_TYPE = 5;
 const MAX_USERS = 5;
 
 // Sammelt alle Namen einer Sorte (z. B. alle Sprecher), die zum Suchtext passen.
@@ -26,17 +26,17 @@ function matchingNames(
   pick: (e: Episode) => (string | null | undefined)[],
   needle: string,
 ) {
-  const names = new Set<string>();
-  for (const e of episodes) for (const v of pick(e)) for (const n of splitNames(v)) names.add(n);
+  // Zählt, in wie vielen Folgen jemand vorkommt
+  const counts = new Map<string, number>();
+  for (const e of episodes) {
+    const inEpisode = new Set(pick(e).flatMap((v) => splitNames(v)));
+    for (const n of inEpisode) counts.set(n, (counts.get(n) ?? 0) + 1);
+  }
   return (
-    [...names]
+    [...counts.keys()]
       .filter((n) => n.toLowerCase().includes(needle))
-      // Namen, die mit dem Suchtext anfangen, zuerst
-      .sort(
-        (a, b) =>
-          Number(!a.toLowerCase().startsWith(needle)) -
-            Number(!b.toLowerCase().startsWith(needle)) || a.localeCompare(b, "de"),
-      )
+      // Wer in den meisten Folgen vorkommt, steht oben
+      .sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b, "de"))
       .slice(0, MAX_PER_PERSON_TYPE)
   );
 }

@@ -13,6 +13,10 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useState } from "react";
+import { Pencil } from "lucide-react";
+import { Avatar } from "@/components/Avatar";
+import { AvatarPicker } from "@/components/AvatarPicker";
 
 export const Route = createFileRoute("/u/$username")({
   loader: async ({ context, params }) => {
@@ -38,6 +42,7 @@ function ProfilePage() {
   const { data } = useSuspenseQuery(profileQuery(username));
   const { user } = useAuth();
   const qc = useQueryClient();
+  const [pickerOpen, setPickerOpen] = useState(false);
   if (!data) return null;
   const { profile, logs, favorites, watchlist, followers, following } = data;
   const isMe = user?.id === profile.id;
@@ -60,9 +65,23 @@ function ProfilePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <header className="flex flex-wrap items-center gap-6 border-b border-border pb-6">
-        <div className="flex size-20 items-center justify-center rounded-full bg-secondary font-display text-3xl font-bold text-q-white">
-          {name.slice(0, 1).toUpperCase()}
-        </div>
+        {isMe ? (
+          <button
+            type="button"
+            onClick={() => setPickerOpen(true)}
+            className="group relative rounded-full"
+            title="Profilbild ändern"
+            aria-label="Profilbild ändern"
+          >
+            <Avatar avatar={profile.avatar} name={name} size={80} />
+            <span className="absolute bottom-0 right-0 flex size-7 items-center justify-center rounded-full border-2 border-background bg-q-blue text-white group-hover:bg-q-white group-hover:text-background">
+              <Pencil className="size-3.5" />
+            </span>
+          </button>
+        ) : (
+          <Avatar avatar={profile.avatar} name={name} size={80} />
+        )}
+        {isMe && <AvatarPicker userId={profile.id} current={profile.avatar} open={pickerOpen} onOpenChange={setPickerOpen} />}
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold">{name}</h1>
@@ -181,13 +200,14 @@ function ProfilePage() {
           {[["Folgt", following.map((f) => f.profiles)], ["Follower", followers.map((f) => f.profiles)]].map(([t, list]) => (
             <div key={t as string}>
               <h3 className="section-title">{t as string}</h3>
-              {(list as { username: string; display_name: string | null }[]).length === 0 ? <Empty text="Niemand." /> : (
+              {(list as { username: string; display_name: string | null; avatar: string | null }[]).length === 0 ? <Empty text="Niemand." /> : (
                 <ul className="space-y-2">
-                  {(list as { username: string; display_name: string | null }[]).map((p) => (
-                    <li key={p.username}>
+                  {(list as { username: string; display_name: string | null; avatar: string | null }[]).map((p) => (
+                    <li key={p.username} className="flex items-center gap-2">
+                      <Avatar avatar={p.avatar} name={p.display_name ?? p.username} size={28} />
                       <Link to="/u/$username" params={{ username: p.username }} className="text-q-white hover:text-q-blue">
                         {p.display_name ?? p.username}
-                      </Link>{" "}
+                      </Link>
                       <span className="text-xs text-muted-foreground">@{p.username}</span>
                     </li>
                   ))}

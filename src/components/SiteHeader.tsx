@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown } from "lucide-react";
+import { Avatar } from "./Avatar";
 
 export function SiteHeader() {
   const { user, profile } = useAuth();
@@ -36,9 +37,7 @@ export function SiteHeader() {
           {user && profile ? (
             <DropdownMenu>
               <DropdownMenuTrigger className={`${navCls} flex items-center gap-1`}>
-                <span className="flex size-6 items-center justify-center rounded-full bg-secondary text-[10px] text-q-white">
-                  {(profile.display_name ?? profile.username).slice(0, 1).toUpperCase()}
-                </span>
+                <Avatar avatar={profile.avatar} name={profile.display_name ?? profile.username} size={24} />
                 <span className="hidden max-w-40 truncate sm:inline">{profile.display_name ?? profile.username}</span>
                 <ChevronDown className="size-3" />
               </DropdownMenuTrigger>

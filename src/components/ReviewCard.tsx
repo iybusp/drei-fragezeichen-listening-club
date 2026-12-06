@@ -4,6 +4,7 @@ import { format } from "date-fns";
 import { de } from "date-fns/locale";
 import { StarsDisplay } from "./Stars";
 import { EpisodeCover } from "./EpisodeCover";
+import { Avatar } from "./Avatar";
 import { fullTitle, type LogRow } from "@/lib/data";
 
 export function ReviewCard({ log, showEpisode = true }: { log: LogRow; showEpisode?: boolean }) {
@@ -24,7 +25,12 @@ export function ReviewCard({ log, showEpisode = true }: { log: LogRow; showEpiso
         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>Gehört von</span>
           {log.profiles && (
-            <Link to="/u/$username" params={{ username: log.profiles.username }} className="font-semibold text-foreground hover:text-q-blue">
+            <Link
+              to="/u/$username"
+              params={{ username: log.profiles.username }}
+              className="inline-flex items-center gap-1.5 font-semibold text-foreground hover:text-q-blue"
+            >
+              <Avatar avatar={log.profiles.avatar} name={name} size={20} />
               {name}
             </Link>
           )}

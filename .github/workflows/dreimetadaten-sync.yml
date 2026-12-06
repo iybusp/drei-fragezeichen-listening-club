@@ -1,0 +1,24 @@
+# Holt jede Nacht die aktuellen Folgendaten von dreimetadaten.de und schreibt sie in Supabase.
+# Manuell starten: GitHub > Actions > "dreimetadaten-Abgleich" > "Run workflow".
+name: dreimetadaten-Abgleich
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # 2:00 UTC = 3:00 Uhr deutsche Winterzeit (4:00 Uhr im Sommer)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Folgen abgleichen
+        run: bun scripts/dreimetadaten-sync.ts
+        env:
+          SUPABASE_URL: https://ucunobvabbsermcmogaq.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

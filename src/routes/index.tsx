@@ -62,12 +62,17 @@ function Home() {
               Erzähl allen, was <span className="text-q-red">gut</span> ist.
             </h1>
           )}
-          {!user && (
-            <Button asChild size="lg" className="mt-8">
-              <Link to="/auth">Kostenlos loslegen</Link>
-            </Button>
-          )}
           <p className="mt-4 text-sm text-muted-foreground">Das soziale Netzwerk für Fans von Die drei ???</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg" className="px-8 text-base font-semibold">
+              <Link to="/folgen">Alle Folgen</Link>
+            </Button>
+            {!user && (
+              <Button asChild size="lg" variant="outline" className="px-8 text-base">
+                <Link to="/auth">Einfach Anmelden</Link>
+              </Button>
+            )}
+          </div>
         </div>
       </section>
 

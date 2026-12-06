@@ -194,8 +194,15 @@ export function formatDuration(min: number | null) {
   return `${min} Min.`;
 }
 
+// Heutiges Datum als "JJJJ-MM-TT" in der Ortszeit des Browsers (nicht UTC,
+// sonst wäre es in Deutschland kurz nach Mitternacht noch "gestern").
+export function todayIso() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 export function isUpcoming(e: Pick<Episode, "release_date">) {
-  return !!e.release_date && e.release_date > new Date().toISOString().slice(0, 10);
+  return !!e.release_date && e.release_date > todayIso();
 }
 
 export function formatTime(ms: number) {

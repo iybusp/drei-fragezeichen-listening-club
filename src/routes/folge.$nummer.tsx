@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/folge/$nummer")({
   loader: async ({ context, params }) => {
     const n = Number(params.nummer);
+    if (!Number.isInteger(n)) throw notFound();
     const ep = await context.queryClient.ensureQueryData(episodeQuery(n));
     if (!ep) throw notFound();
     await context.queryClient.ensureQueryData(episodeLogsQuery(n));
@@ -48,6 +49,7 @@ function EpisodePage() {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [watchBusy, setWatchBusy] = useState(false);
   if (!ep) return null;
 
   const rated = logs.filter((l) => l.rating);
@@ -118,14 +120,15 @@ function EpisodePage() {
   }
 
   async function toggleWatchlist() {
-    if (!user) return;
-    if (mine?.onWatchlist) {
-      await supabase.from("watchlist").delete().eq("user_id", user.id).eq("episode_number", n);
-      toast("Von der Merkliste entfernt");
-    } else {
-      await supabase.from("watchlist").insert({ user_id: user.id, episode_number: n });
-      toast.success("Auf die Merkliste gesetzt");
-    }
+    if (!user || watchBusy) return;
+    setWatchBusy(true);
+    const { error } = mine?.onWatchlist
+      ? await supabase.from("watchlist").delete().eq("user_id", user.id).eq("episode_number", n)
+      : await supabase.from("watchlist").insert({ user_id: user.id, episode_number: n });
+    setWatchBusy(false);
+    if (error) toast.error("Das hat nicht geklappt");
+    else if (mine?.onWatchlist) toast("Von der Merkliste entfernt");
+    else toast.success("Auf die Merkliste gesetzt");
     qc.invalidateQueries({ queryKey: ["me", user.id] });
   }
 

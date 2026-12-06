@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/u/$username")({
   loader: async ({ context, params }) => {
@@ -48,8 +49,10 @@ function ProfilePage() {
 
   async function toggleFollow() {
     if (!user) return;
-    if (amFollowing) await supabase.from("follows").delete().eq("follower_id", user.id).eq("following_id", profile.id);
-    else await supabase.from("follows").insert({ follower_id: user.id, following_id: profile.id });
+    const { error } = amFollowing
+      ? await supabase.from("follows").delete().eq("follower_id", user.id).eq("following_id", profile.id)
+      : await supabase.from("follows").insert({ follower_id: user.id, following_id: profile.id });
+    if (error) toast.error("Das hat nicht geklappt");
     qc.invalidateQueries({ queryKey: ["profile", username] });
     qc.invalidateQueries({ queryKey: ["me", user.id] });
   }

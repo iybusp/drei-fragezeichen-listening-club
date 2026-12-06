@@ -253,7 +253,7 @@ function EpisodePage() {
               </>
             ) : (
               <p className="text-center text-sm">
-                <Link to="/auth" className="font-semibold text-q-blue hover:underline">Melde dich an</Link>, um diese Folge zu bewerten.
+                <Link to="/auth" className="font-semibold text-q-blue hover:underline">Melde dich an</Link>, um diese Folge als gehört zu loggen, zu bewerten oder auf deine Merkliste zu setzen.
               </p>
             )}
           </div>

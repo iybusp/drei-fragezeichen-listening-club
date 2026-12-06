@@ -44,7 +44,11 @@ export async function loadSerie(file?: string) {
   return res.json();
 }
 
-const https = (u?: string) => (u ? u.replace(/^http:\/\//, "https://") : undefined);
+// Nur echte Web-Adressen übernehmen (http wird zu https), alles andere wird verworfen
+const https = (u?: string) => {
+  const s = u?.trim().replace(/^http:\/\//i, "https://");
+  return s && /^https:\/\//i.test(s) ? s : undefined;
+};
 const text = (v?: string) => (v ? v : null);
 
 // Kapitel; bei Mehrteilern (z. B. Folge 100) mit dem Teil, zu dem sie gehören
@@ -58,7 +62,7 @@ function chapters(f: Folge) {
 export function toEpisodes(json: { serie: Folge[] }): EpisodeRow[] {
   return json.serie.map((f) => {
     const links = f.links ?? {};
-    const picked = Object.fromEntries(LINKS.filter((k) => links[k]).map((k) => [k, https(links[k])!]));
+    const picked = Object.fromEntries(LINKS.filter((k) => https(links[k])).map((k) => [k, https(links[k])!]));
     const speakers = (f.sprechrollen ?? []).map((s) => ({ role: s.rolle, speaker: s.sprecher }));
     const ms = Number(f.gesamtdauer);
     return {

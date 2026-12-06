@@ -60,7 +60,7 @@ function EpisodePage() {
   const myRating = mine?.logs.find((l) => l.rating)?.rating ?? null;
   const upcoming = isUpcoming(ep);
   const speakers = ep.speakers ?? [];
-  const links = (Object.keys(LINK_LABELS) as EpisodeLink[]).filter((k) => ep.links?.[k]).map((k) => [k, ep.links![k]!] as const);
+  const links = (Object.keys(LINK_LABELS) as EpisodeLink[]).filter((k) => /^https:\/\//i.test(ep.links?.[k] ?? "")).map((k) => [k, ep.links![k]!] as const);
   const chapters = ep.chapters ?? [];
 
   const myLog = mine?.logs[0];

@@ -20,6 +20,18 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+// Supabase meldet Fehler auf Englisch. Die häufigsten übersetzen wir.
+function signUpErrorText(message: string) {
+  const minLength = message.match(/at least (\d+) characters/i);
+  if (minLength) return `Das Passwort muss mindestens ${minLength[1]} Zeichen lang sein.`;
+  if (/already (registered|exists)/i.test(message)) return "Für diese E-Mail gibt es schon ein Konto. Melde dich an.";
+  if (/weak|pwned|easy to guess|should contain/i.test(message))
+    return "Dieses Passwort ist zu leicht zu erraten. Bitte wähl ein anderes.";
+  if (/email/i.test(message) && /invalid/i.test(message)) return "Diese E-Mail-Adresse ist ungültig.";
+  if (/rate limit|too many/i.test(message)) return "Zu viele Versuche. Warte kurz und versuch es dann nochmal.";
+  return "Registrierung fehlgeschlagen. Bitte versuch es nochmal.";
+}
+
 function AuthPage() {
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
@@ -38,16 +50,29 @@ function AuthPage() {
     e.preventDefault();
     setBusy(true);
     if (mode === "up") {
+      // Vergebene Benutzernamen gleich melden (sonst hängt die Datenbank still eine Zahl an)
+      const { data: taken } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("username", username.toLowerCase())
+        .maybeSingle();
+      if (taken) {
+        toast.error("Dieser Benutzername ist schon vergeben. Bitte wähl einen anderen.");
+        setBusy(false);
+        return;
+      }
       const { error } = await supabase.auth.signUp({
         email,
         password,
         options: { emailRedirectTo: window.location.origin, data: { username, display_name: username } },
       });
-      if (error) toast.error(error.message);
+      if (error) toast.error(signUpErrorText(error.message));
       else setSent(true);
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) toast.error("Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.");
+      if (error && /not confirmed/i.test(error.message))
+        toast.error("Bitte bestätige zuerst deine E-Mail über den Link, den wir dir geschickt haben.");
+      else if (error) toast.error("Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.");
     }
     setBusy(false);
   }

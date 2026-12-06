@@ -134,7 +134,7 @@ export function SiteSearch() {
   const showList = open && enabled;
 
   return (
-    <div ref={boxRef} className="relative w-36 sm:w-56 md:w-72">
+    <div ref={boxRef} className="relative w-full sm:w-56 md:w-72">
       <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         type="search"

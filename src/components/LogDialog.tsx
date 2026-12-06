@@ -46,6 +46,10 @@ export function LogDialog({
   const [saving, setSaving] = useState(false);
 
   async function save() {
+    if (date > todayIso()) {
+      toast.error("Das Datum liegt in der Zukunft.");
+      return;
+    }
     setSaving(true);
     const { error } = await supabase.from("logs").upsert({
       user_id: userId,
@@ -85,7 +89,7 @@ export function LogDialog({
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2">
                 <Label htmlFor="date" className="text-xs text-muted-foreground">Gehört am</Label>
-                <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-8 w-40" />
+                <Input id="date" type="date" max={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} className="h-8 w-40" />
               </div>
             </div>
             <Textarea placeholder="Rezension schreiben…" value={review} onChange={(e) => setReview(e.target.value)} rows={4} />

@@ -88,7 +88,12 @@ function Settings() {
                   <SelectTrigger><SelectValue placeholder="Folge wählen" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">– leer –</SelectItem>
-                    {episodes.map((e) => <SelectItem key={e.number} value={String(e.number)}>{e.number} · {fullTitle(e)}</SelectItem>)}
+                    {episodes.map((e) => (
+                      // Eine Folge, die schon auf einem anderen Platz steht, ist ausgegraut
+                      <SelectItem key={e.number} value={String(e.number)} disabled={e.number !== n && top.includes(e.number)}>
+                        {e.number} · {fullTitle(e)}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

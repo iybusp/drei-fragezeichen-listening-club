@@ -69,8 +69,8 @@ function Settings() {
     <div className="mx-auto max-w-3xl space-y-8 px-4 py-10">
       <h1 className="text-3xl font-bold">Einstellungen</h1>
       <div className="space-y-3">
-        <div className="space-y-1"><Label>Anzeigename</Label><Input value={name} onChange={(e) => setName(e.target.value)} /></div>
-        <div className="space-y-1"><Label>Über mich</Label><Textarea value={bio} onChange={(e) => setBio(e.target.value)} /></div>
+        <div className="space-y-1"><Label>Anzeigename</Label><Input maxLength={50} value={name} onChange={(e) => setName(e.target.value)} /></div>
+        <div className="space-y-1"><Label>Über mich</Label><Textarea maxLength={1000} value={bio} onChange={(e) => setBio(e.target.value)} /></div>
       </div>
       <div>
         <h2 className="section-title">Top 3 Lieblingsfolgen</h2>

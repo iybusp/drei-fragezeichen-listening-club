@@ -88,7 +88,7 @@ export function LogDialog({
                 <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="h-8 w-40" />
               </div>
             </div>
-            <Textarea placeholder="Rezension schreiben…" value={review} onChange={(e) => setReview(e.target.value)} rows={4} />
+            <Textarea placeholder="Rezension schreiben…" maxLength={10000} value={review} onChange={(e) => setReview(e.target.value)} rows={4} />
             <div className="flex items-center justify-between">
               <div>
                 <div className="mb-1 text-xs text-muted-foreground">Bewertung</div>

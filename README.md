@@ -1,24 +1,29 @@
-# Drei Fragezeichen Listening Club
+# Hörboxd – Drei Fragezeichen Listening Club
 
-Ich will eine letterboxd inspirierte website für die drei fragezeichen hörspiele. Alles was letterboxed als kernfeature bietet übersetzt auf hörspiel statt film nur mit den drei fragezeichen hörspielen
+Eine von Letterboxd inspirierte Website für die Hörspiele von „Die drei ???“: Folgen eintragen, bewerten, rezensieren und mit anderen Fans teilen.
 
-This project was built with [Lovable](https://lovable.dev).
+## Technik
 
-## Build with Lovable
+- **Oberfläche:** React 19 mit [TanStack Start](https://tanstack.com/start), Vite und Tailwind CSS
+- **Datenbank & Login:** [Supabase](https://supabase.com) (Projekt `ucunobvabbsermcmogaq`)
+- **Hosting:** Vercel (jeder Pull Request bekommt automatisch eine Vorschau)
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/dfde588a-c56e-43ca-8576-c328318e2ae2).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Lokal starten
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
 ```
+
+Danach läuft die Seite unter http://127.0.0.1:8080.
+
+## Datenbank
+
+Das Datenbankschema liegt in `drizzle/migrations/`. Für ein neues Supabase-Projekt führt man die SQL-Dateien der Reihe nach im SQL Editor aus.
+
+## Umgebungsvariablen
+
+Die öffentlichen Supabase-Werte stehen in `.env`. Beim Hosting (z. B. Vercel) müssen dieselben Variablen eingetragen werden:
+
+- `VITE_SUPABASE_URL` / `SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY` / `SUPABASE_PUBLISHABLE_KEY`

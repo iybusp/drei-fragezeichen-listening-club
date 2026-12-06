@@ -27,3 +27,12 @@ Die öffentlichen Supabase-Werte stehen in `.env`. Beim Hosting (z. B. Vercel) m
 
 - `VITE_SUPABASE_URL` / `SUPABASE_URL`
 - `VITE_SUPABASE_PUBLISHABLE_KEY` / `SUPABASE_PUBLISHABLE_KEY`
+
+## Folgendaten (dreimetadaten.de)
+
+Die Folgen, Sprecher und Kapitel kommen von [dreimetadaten.de](https://dreimetadaten.de) (Lizenz CC BY 4.0).
+Eine GitHub Action (`.github/workflows/dreimetadaten-sync.yml`) gleicht sie jede Nacht um 2:00 UTC ab.
+Manuell starten: GitHub › Actions › „dreimetadaten-Abgleich“ › „Run workflow“.
+
+Dafür braucht die Action den geheimen Supabase-Schlüssel als GitHub-Secret `SUPABASE_SECRET_KEY`.
+Dieser Schlüssel gehört **nie** in den Code oder in `.env`.

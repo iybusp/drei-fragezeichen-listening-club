@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Eye, Heart, Clock, Plus, Check, CalendarClock } from "lucide-react";
+import { Headphones, Heart, Clock, Plus, Check, CalendarClock } from "lucide-react";
 import { toast } from "sonner";
 import { episodeQuery, episodeLogsQuery, myEpisodeStateQuery, coverUrl, fullTitle, formatDuration, formatDate, isUpcoming, formatTime, LINK_LABELS, type EpisodeLink } from "@/lib/data";
 import { EpisodeCover } from "@/components/EpisodeCover";
@@ -47,6 +47,7 @@ function EpisodePage() {
   const { data: mine } = useQuery(myEpisodeStateQuery(user?.id, n));
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
   if (!ep) return null;
 
   const rated = logs.filter((l) => l.rating);
@@ -61,6 +62,60 @@ function EpisodePage() {
   const speakers = ep.speakers ?? [];
   const links = (Object.keys(LINK_LABELS) as EpisodeLink[]).filter((k) => ep.links?.[k]).map((k) => [k, ep.links![k]!] as const);
   const chapters = ep.chapters ?? [];
+
+  const myLog = mine?.logs[0];
+
+  function refresh() {
+    qc.invalidateQueries();
+  }
+
+  async function toggleListened() {
+    if (!user || busy || upcoming) return;
+    if (myLog) {
+      if (myLog.rating || myLog.review) {
+        toast("Du hast schon bewertet oder eine Rezension geschrieben. Entferne erst Bewertung und Rezension.");
+        return;
+      }
+      setBusy(true);
+      const { error } = await supabase.from("logs").delete().eq("user_id", user.id).eq("episode_number", n);
+      setBusy(false);
+      if (error) {
+        toast.error("Das hat nicht geklappt");
+        return;
+      }
+      toast("Nicht mehr als gehört markiert");
+    } else {
+      setBusy(true);
+      const { error } = await supabase.from("logs").insert({ user_id: user.id, episode_number: n });
+      if (!error) await supabase.from("watchlist").delete().eq("user_id", user.id).eq("episode_number", n);
+      setBusy(false);
+      if (error) {
+        toast.error("Das hat nicht geklappt");
+        return;
+      }
+      toast.success("Als gehört markiert");
+    }
+    refresh();
+  }
+
+  async function toggleLike() {
+    if (!user || busy || upcoming) return;
+    setBusy(true);
+    let error;
+    if (myLog) {
+      ({ error } = await supabase.from("logs").update({ liked: !myLiked }).eq("user_id", user.id).eq("episode_number", n));
+    } else {
+      ({ error } = await supabase.from("logs").insert({ user_id: user.id, episode_number: n, liked: true }));
+      if (!error) await supabase.from("watchlist").delete().eq("user_id", user.id).eq("episode_number", n);
+    }
+    setBusy(false);
+    if (error) {
+      toast.error("Das hat nicht geklappt");
+      return;
+    }
+    toast.success(myLiked ? "Like entfernt" : myLog ? "Geliked" : "Geliked und als gehört markiert");
+    refresh();
+  }
 
   async function toggleWatchlist() {
     if (!user) return;
@@ -84,7 +139,7 @@ function EpisodePage() {
         <div className="relative">
           <EpisodeCover episode={ep} size={600} link={false} />
           <div className="mt-3 flex gap-4 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1"><Eye className="size-3.5" />{logs.length}</span>
+            <span className="flex items-center gap-1"><Headphones className="size-3.5" />{logs.length}</span>
             <span className="flex items-center gap-1"><Heart className="size-3.5" />{logs.filter((l) => l.liked).length}</span>
           </div>
         </div>
@@ -157,14 +212,26 @@ function EpisodePage() {
             {user ? (
               <>
                 <div className="grid grid-cols-3 gap-2 text-center text-[11px] text-muted-foreground">
-                  <div className="flex flex-col items-center gap-1">
-                    <Eye className={cn("size-7", listened ? "text-star" : "")} />
-                    {listened ? "Gehört" : "Hören"}
-                  </div>
-                  <div className="flex flex-col items-center gap-1">
+                  <button
+                    onClick={toggleListened}
+                    disabled={busy || upcoming}
+                    aria-pressed={listened}
+                    title={upcoming ? "Noch nicht erschienen" : undefined}
+                    className="flex flex-col items-center gap-1 enabled:hover:text-q-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Headphones className={cn("size-7", listened ? "text-star" : "")} />
+                    Gehört
+                  </button>
+                  <button
+                    onClick={toggleLike}
+                    disabled={busy || upcoming}
+                    aria-pressed={!!myLiked}
+                    title={upcoming ? "Noch nicht erschienen" : undefined}
+                    className="flex flex-col items-center gap-1 enabled:hover:text-q-white disabled:cursor-not-allowed disabled:opacity-40"
+                  >
                     <Heart className={cn("size-7", myLiked ? "fill-heart text-heart" : "")} />
                     Like
-                  </div>
+                  </button>
                   <button onClick={toggleWatchlist} className="flex flex-col items-center gap-1 hover:text-q-white">
                     {mine?.onWatchlist ? <Check className="size-7 text-q-blue" /> : <Plus className="size-7" />}
                     Merkliste

@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EpisodeCover } from "@/components/EpisodeCover";
+import { FAVORITE_EMPTY_BORDERS, FAVORITE_RINGS } from "@/lib/favorites";
 
 export const Route = createFileRoute("/einstellungen")({
   head: () => ({
@@ -73,12 +74,16 @@ function Settings() {
       </div>
       <div>
         <h2 className="section-title">Top 3 Lieblingsfolgen</h2>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-3 gap-4">
           {top.map((n, i) => {
             const ep = episodes.find((e) => e.number === n);
             return (
               <div key={i} className="space-y-2">
-                {ep ? <EpisodeCover episode={ep} size={300} link={false} /> : <div className="aspect-square rounded-md border border-dashed border-border" />}
+                {ep ? (
+                  <div className={`rounded-md ${FAVORITE_RINGS[i]}`}><EpisodeCover episode={ep} size={300} link={false} /></div>
+                ) : (
+                  <div className={`aspect-square rounded-md border-2 border-dashed ${FAVORITE_EMPTY_BORDERS[i]}`} />
+                )}
                 <Select value={n ? String(n) : "none"} onValueChange={(v) => setTop(top.map((x, j) => (j === i ? (v === "none" ? null : Number(v)) : x)))}>
                   <SelectTrigger><SelectValue placeholder="Folge wählen" /></SelectTrigger>
                   <SelectContent>

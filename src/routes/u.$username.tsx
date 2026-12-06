@@ -5,6 +5,7 @@ import { de } from "date-fns/locale";
 import { Heart, RotateCcw } from "lucide-react";
 import { profileQuery, fullTitle } from "@/lib/data";
 import { EpisodeCover } from "@/components/EpisodeCover";
+import { FAVORITE_EMPTY_BORDERS, FAVORITE_RINGS } from "@/lib/favorites";
 import { ReviewCard } from "@/components/ReviewCard";
 import { StarsDisplay } from "@/components/Stars";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -94,9 +95,11 @@ function ProfilePage() {
           {[1, 2, 3].map((pos) => {
             const f = favorites.find((x) => x.position === pos);
             return f?.episodes ? (
-              <EpisodeCover key={pos} episode={f.episodes} size={400} />
+              <div key={pos} className={`rounded-md ${FAVORITE_RINGS[pos - 1]}`}>
+                <EpisodeCover episode={f.episodes} size={400} />
+              </div>
             ) : (
-              <div key={pos} className="aspect-square rounded-md border border-dashed border-border" />
+              <div key={pos} className={`aspect-square rounded-md border-2 border-dashed ${FAVORITE_EMPTY_BORDERS[pos - 1]}`} />
             );
           })}
         </div>

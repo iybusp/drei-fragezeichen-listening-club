@@ -13,7 +13,7 @@ export const Route = createFileRoute("/")({
       { title: "Hörboxd – Dein Tagebuch für Die drei ??? Hörspiele" },
       { name: "description", content: "Halte fest, welche Die drei ??? Folgen du gehört hast, bewerte sie und teile Rezensionen mit anderen Fans." },
       { property: "og:title", content: "Hörboxd – Dein Tagebuch für Die drei ??? Hörspiele" },
-      { property: "og:description", content: "Bewerten, rezensieren, Top 4 zeigen – für alle Fans von Justus, Peter und Bob." },
+      { property: "og:description", content: "Bewerten, rezensieren, Top 3 zeigen – für alle Fans von Justus, Peter und Bob." },
     ],
   }),
   loader: ({ context }) =>
@@ -95,7 +95,7 @@ function Home() {
             {[
               ["Tagebuch", "Trag jede gehörte Folge mit Datum ein – auch beim zehnten Mal Gespensterschloss."],
               ["Bewerten & Rezensieren", "Halbe Sterne, Herzchen und Texte. Lies, was andere Fans denken."],
-              ["Top 4 & Merkliste", "Zeig deine vier Lieblingsfolgen im Profil und merk dir, was du noch hören willst."],
+              ["Top 3 & Merkliste", "Zeig deine drei Lieblingsfolgen im Profil und merk dir, was du noch hören willst."],
             ].map(([t, d]) => (
               <div key={t} className="rounded-lg bg-card p-5">
                 <h3 className="text-base font-bold">{t}</h3>

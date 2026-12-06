@@ -9,11 +9,29 @@ export type Episode = {
   author: string | null;
   duration_minutes: number | null;
   cover_path: string | null;
+  script_author: string | null;
+  speakers: { role: string; speaker: string }[] | null;
+  links: Partial<Record<StreamingService, string>> | null;
+};
+
+export type StreamingService = "spotify" | "appleMusic" | "amazonMusic" | "youTubeMusic" | "deezer" | "bookbeat";
+
+export const STREAMING_LABELS: Record<StreamingService, string> = {
+  spotify: "Spotify",
+  appleMusic: "Apple Music",
+  amazonMusic: "Amazon Music",
+  youTubeMusic: "YouTube Music",
+  deezer: "Deezer",
+  bookbeat: "BookBeat",
 };
 
 export function coverUrl(path: string | null | undefined, size = 400) {
   if (!path) return "";
-  return `https://is1-ssl.mzstatic.com/image/thumb/${path}/source/${size}x${size}bb.jpg`;
+  // Volle URL (z. B. Cover von dreifragezeichen.de für neue Folgen)
+  if (/^https?:\/\//.test(path)) return path;
+  // Neuere iTunes-Cover enden auf einen Dateinamen, ältere auf eine ID
+  const base = /\.(jpe?g|png|tiff?)$/i.test(path) ? path : `${path}/source`;
+  return `https://is1-ssl.mzstatic.com/image/thumb/${base}/${size}x${size}bb.jpg`;
 }
 
 export function fullTitle(e: Pick<Episode, "title">) {
@@ -169,4 +187,12 @@ export const myFollowingQuery = (userId: string | undefined) =>
 export function formatDuration(min: number | null) {
   if (!min) return "";
   return `${min} Min.`;
+}
+
+export function isUpcoming(e: Pick<Episode, "release_date">) {
+  return !!e.release_date && e.release_date > new Date().toISOString().slice(0, 10);
+}
+
+export function formatDate(d: string) {
+  return new Date(d).toLocaleDateString("de-DE", { day: "numeric", month: "long", year: "numeric" });
 }

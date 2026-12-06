@@ -21,7 +21,10 @@ export type Database = {
           description: string | null
           duration_minutes: number | null
           number: number
+          links: Json | null
           release_date: string | null
+          script_author: string | null
+          speakers: Json | null
           title: string
         }
         Insert: {
@@ -30,7 +33,10 @@ export type Database = {
           description?: string | null
           duration_minutes?: number | null
           number: number
+          links?: Json | null
           release_date?: string | null
+          script_author?: string | null
+          speakers?: Json | null
           title: string
         }
         Update: {
@@ -39,7 +45,10 @@ export type Database = {
           description?: string | null
           duration_minutes?: number | null
           number?: number
+          links?: Json | null
           release_date?: string | null
+          script_author?: string | null
+          speakers?: Json | null
           title?: string
         }
         Relationships: []

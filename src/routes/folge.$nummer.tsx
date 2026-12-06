@@ -1,9 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Eye, Heart, Clock, Plus, Check } from "lucide-react";
+import { Eye, Heart, Clock, Plus, Check, CalendarClock, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
-import { episodeQuery, episodeLogsQuery, myEpisodeStateQuery, coverUrl, fullTitle, formatDuration } from "@/lib/data";
+import { episodeQuery, episodeLogsQuery, myEpisodeStateQuery, coverUrl, fullTitle, formatDuration, formatDate, isUpcoming, STREAMING_LABELS, type StreamingService } from "@/lib/data";
 import { EpisodeCover } from "@/components/EpisodeCover";
 import { ReviewCard } from "@/components/ReviewCard";
 import { LogDialog } from "@/components/LogDialog";
@@ -54,6 +54,9 @@ function EpisodePage() {
   const listened = (mine?.logs.length ?? 0) > 0;
   const myLiked = mine?.logs.some((l) => l.liked);
   const myRating = mine?.logs.find((l) => l.rating)?.rating ?? null;
+  const upcoming = isUpcoming(ep);
+  const speakers = ep.speakers ?? [];
+  const streaming = Object.entries(ep.links ?? {}).filter(([k, v]) => v && k in STREAMING_LABELS) as [StreamingService, string][];
 
   async function toggleWatchlist() {
     if (!user) return;
@@ -70,7 +73,7 @@ function EpisodePage() {
   return (
     <div>
       <div className="relative h-72 overflow-hidden" aria-hidden>
-        <img src={coverUrl(ep.cover_path, 600)} alt="" className="h-full w-full scale-110 object-cover opacity-40 blur-2xl" />
+        {ep.cover_path && <img src={coverUrl(ep.cover_path, 600)} alt="" className="h-full w-full scale-110 object-cover opacity-40 blur-2xl" />}
         <div className="backdrop-fade absolute inset-0" />
       </div>
       <div className="mx-auto -mt-44 grid max-w-6xl gap-8 px-4 md:grid-cols-[230px_1fr_250px]">
@@ -89,12 +92,33 @@ function EpisodePage() {
             <span className="text-q-white">?</span><span className="text-q-red">?</span><span className="text-q-blue">?</span>{" "}
             {ep.title}
           </h1>
-          <div className="mt-2 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
-            {ep.release_date && <span>{new Date(ep.release_date).getFullYear()}</span>}
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            {ep.release_date && <span title={formatDate(ep.release_date)}>{new Date(ep.release_date).getFullYear()}</span>}
             {ep.author && <span>Buch von <span className="text-foreground">{ep.author}</span></span>}
+            {ep.script_author && <span>Hörspielskript von <span className="text-foreground">{ep.script_author}</span></span>}
             {ep.duration_minutes ? <span className="flex items-center gap-1"><Clock className="size-3.5" />{formatDuration(ep.duration_minutes)}</span> : null}
           </div>
-          <p className="mt-6 max-w-prose leading-relaxed">{ep.description}</p>
+          {upcoming && ep.release_date && (
+            <div className="mt-4 inline-flex items-center gap-2 rounded-md bg-card px-3 py-2 text-sm">
+              <CalendarClock className="size-4 text-q-blue" />
+              Erscheint am {formatDate(ep.release_date)}
+            </div>
+          )}
+          {ep.description && <p className="mt-6 max-w-prose whitespace-pre-line leading-relaxed">{ep.description}</p>}
+
+          {speakers.length > 0 && (
+            <section className="mt-10">
+              <h2 className="section-title">Sprecher</h2>
+              <dl className="grid max-w-prose grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-sm">
+                {speakers.map((s, i) => (
+                  <div key={i} className="contents">
+                    <dt className="text-muted-foreground">{s.role}</dt>
+                    <dd className="text-foreground">{s.speaker}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
 
           <section className="mt-12">
             <h2 className="section-title">Rezensionen</h2>
@@ -129,9 +153,13 @@ function EpisodePage() {
                     <StarsDisplay rating={Number(myRating)} />
                   </div>
                 )}
-                <Button className="mt-4 w-full" variant="secondary" onClick={() => setOpen(true)}>
-                  {listened ? "Bewertung ändern…" : "Bewerten oder eintragen…"}
-                </Button>
+                {upcoming && !listened ? (
+                  <p className="mt-4 text-center text-xs text-muted-foreground">Noch nicht erschienen. Setz sie auf deine Merkliste!</p>
+                ) : (
+                  <Button className="mt-4 w-full" variant="secondary" onClick={() => setOpen(true)}>
+                    {listened ? "Bewertung ändern…" : "Bewerten oder eintragen…"}
+                  </Button>
+                )}
                 <LogDialog open={open} onOpenChange={setOpen} episode={ep} userId={user.id} hasLoggedBefore={listened} />
               </>
             ) : (
@@ -140,6 +168,26 @@ function EpisodePage() {
               </p>
             )}
           </div>
+
+          {streaming.length > 0 && (
+            <div>
+              <h2 className="section-title">Anhören</h2>
+              <div className="flex flex-wrap gap-2">
+                {streaming.map(([k, url]) => (
+                  <a
+                    key={k}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full bg-card px-3 py-1 text-xs hover:text-q-white"
+                  >
+                    {STREAMING_LABELS[k]}
+                    <ExternalLink className="size-3" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div>
             <h2 className="section-title flex justify-between">

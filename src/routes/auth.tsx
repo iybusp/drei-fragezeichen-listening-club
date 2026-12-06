@@ -100,7 +100,7 @@ function AuthPage() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="password">Passwort</Label>
-                <Input id="password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Input id="password" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
               </div>
               <Button type="submit" className="w-full" disabled={busy}>
                 {mode === "in" ? "Anmelden" : "Registrieren"}

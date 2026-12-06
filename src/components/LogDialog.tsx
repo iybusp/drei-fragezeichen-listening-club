@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { StarsInput } from "./Stars";
 import { EpisodeCover } from "./EpisodeCover";
 import { supabase } from "@/integrations/supabase/client";
-import { fullTitle, type Episode } from "@/lib/data";
+import { fullTitle, todayIso, type Episode } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 export function LogDialog({
@@ -30,7 +30,7 @@ export function LogDialog({
   const [rating, setRating] = useState<number | null>(null);
   const [liked, setLiked] = useState(false);
   const [review, setReview] = useState("");
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(todayIso);
   const [existing, setExisting] = useState(false);
 
   useEffect(() => {
@@ -40,7 +40,7 @@ export function LogDialog({
       setRating(data?.rating ?? null);
       setLiked(data?.liked ?? false);
       setReview(data?.review ?? "");
-      setDate(data?.listened_on ?? new Date().toISOString().slice(0, 10));
+      setDate(data?.listened_on ?? todayIso());
     });
   }, [open, userId, episode.number]);
   const [saving, setSaving] = useState(false);
@@ -50,7 +50,7 @@ export function LogDialog({
     const { error } = await supabase.from("logs").upsert({
       user_id: userId,
       episode_number: episode.number,
-      listened_on: date,
+      listened_on: date || todayIso(),
       rating,
       liked,
       review: review.trim() || null,

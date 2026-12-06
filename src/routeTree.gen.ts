@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EinstellungenRouteImport } from './routes/einstellungen'
 import { Route as FolgenRouteImport } from './routes/folgen'
 import { Route as FolgeNummerRouteImport } from './routes/folge.$nummer'
+import { Route as PersonNameRouteImport } from './routes/person.$name'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
 
 const IndexRoute = IndexRouteImport.update({
@@ -41,6 +42,11 @@ const FolgeNummerRoute = FolgeNummerRouteImport.update({
   path: '/folge/$nummer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PersonNameRoute = PersonNameRouteImport.update({
+  id: '/person/$name',
+  path: '/person/$name',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UUsernameRoute = UUsernameRouteImport.update({
   id: '/u/$username',
   path: '/u/$username',
@@ -53,6 +59,7 @@ export interface FileRoutesByFullPath {
   '/einstellungen': typeof EinstellungenRoute
   '/folgen': typeof FolgenRoute
   '/folge/$nummer': typeof FolgeNummerRoute
+  '/person/$name': typeof PersonNameRoute
   '/u/$username': typeof UUsernameRoute
 }
 export interface FileRoutesByTo {
@@ -61,6 +68,7 @@ export interface FileRoutesByTo {
   '/einstellungen': typeof EinstellungenRoute
   '/folgen': typeof FolgenRoute
   '/folge/$nummer': typeof FolgeNummerRoute
+  '/person/$name': typeof PersonNameRoute
   '/u/$username': typeof UUsernameRoute
 }
 export interface FileRoutesById {
@@ -70,6 +78,7 @@ export interface FileRoutesById {
   '/einstellungen': typeof EinstellungenRoute
   '/folgen': typeof FolgenRoute
   '/folge/$nummer': typeof FolgeNummerRoute
+  '/person/$name': typeof PersonNameRoute
   '/u/$username': typeof UUsernameRoute
 }
 export interface FileRouteTypes {
@@ -80,6 +89,7 @@ export interface FileRouteTypes {
     | '/einstellungen'
     | '/folgen'
     | '/folge/$nummer'
+    | '/person/$name'
     | '/u/$username'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -88,6 +98,7 @@ export interface FileRouteTypes {
     | '/einstellungen'
     | '/folgen'
     | '/folge/$nummer'
+    | '/person/$name'
     | '/u/$username'
   id:
     | '__root__'
@@ -96,6 +107,7 @@ export interface FileRouteTypes {
     | '/einstellungen'
     | '/folgen'
     | '/folge/$nummer'
+    | '/person/$name'
     | '/u/$username'
   fileRoutesById: FileRoutesById
 }
@@ -105,6 +117,7 @@ export interface RootRouteChildren {
   EinstellungenRoute: typeof EinstellungenRoute
   FolgenRoute: typeof FolgenRoute
   FolgeNummerRoute: typeof FolgeNummerRoute
+  PersonNameRoute: typeof PersonNameRoute
   UUsernameRoute: typeof UUsernameRoute
 }
 
@@ -145,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FolgeNummerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/person/$name': {
+      id: '/person/$name'
+      path: '/person/$name'
+      fullPath: '/person/$name'
+      preLoaderRoute: typeof PersonNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/u/$username': {
       id: '/u/$username'
       path: '/u/$username'
@@ -161,6 +181,7 @@ const rootRouteChildren: RootRouteChildren = {
   EinstellungenRoute: EinstellungenRoute,
   FolgenRoute: FolgenRoute,
   FolgeNummerRoute: FolgeNummerRoute,
+  PersonNameRoute: PersonNameRoute,
   UUsernameRoute: UUsernameRoute,
 }
 export const routeTree = rootRouteImport

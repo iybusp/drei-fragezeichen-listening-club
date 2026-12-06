@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { episodeQuery, episodeLogsQuery, myEpisodeStateQuery, coverUrl, fullTitle, formatDuration, formatDate, isUpcoming, formatTime, LINK_LABELS, type EpisodeLink } from "@/lib/data";
 import { EpisodeCover } from "@/components/EpisodeCover";
 import { LinkIcon } from "@/components/LinkIcon";
+import { PersonLinks } from "@/components/PersonLinks";
+import { CollapsibleSection } from "@/components/Collapsible";
 import { ReviewCard } from "@/components/ReviewCard";
 import { LogDialog } from "@/components/LogDialog";
 import { StarsDisplay } from "@/components/Stars";
@@ -96,8 +98,8 @@ function EpisodePage() {
           </h1>
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
             {ep.release_date && <span title={formatDate(ep.release_date)}>{new Date(ep.release_date).getFullYear()}</span>}
-            {ep.author && <span>Buch von <span className="text-foreground">{ep.author}</span></span>}
-            {ep.script_author && <span>Hörspielskript von <span className="text-foreground">{ep.script_author}</span></span>}
+            {ep.author && <span>Buch von <PersonLinks names={ep.author} /></span>}
+            {ep.script_author && <span>Hörspielskript von <PersonLinks names={ep.script_author} /></span>}
             {ep.duration_minutes ? <span className="flex items-center gap-1"><Clock className="size-3.5" />{formatDuration(ep.duration_minutes)}</span> : null}
           </div>
           {upcoming && ep.release_date && (
@@ -109,22 +111,20 @@ function EpisodePage() {
           {ep.description && <p className="mt-6 max-w-prose whitespace-pre-line leading-relaxed">{ep.description}</p>}
 
           {speakers.length > 0 && (
-            <section className="mt-10">
-              <h2 className="section-title">Sprecher</h2>
+            <CollapsibleSection title="Sprecher" count={speakers.length}>
               <dl className="grid max-w-prose grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-6 gap-y-1.5 text-sm">
                 {speakers.map((s, i) => (
                   <div key={i} className="contents">
                     <dt className="text-muted-foreground">{s.role}</dt>
-                    <dd className="text-foreground">{s.speaker}</dd>
+                    <dd><PersonLinks names={s.speaker} /></dd>
                   </div>
                 ))}
               </dl>
-            </section>
+            </CollapsibleSection>
           )}
 
           {chapters.length > 0 && (
-            <section className="mt-10">
-              <h2 className="section-title">Kapitel</h2>
+            <CollapsibleSection title="Kapitel" count={chapters.length}>
               <ol className="max-w-prose space-y-1 text-sm">
                 {chapters.map((c, i) => (
                   <li key={i}>
@@ -139,7 +139,7 @@ function EpisodePage() {
                   </li>
                 ))}
               </ol>
-            </section>
+            </CollapsibleSection>
           )}
 
           <section className="mt-12">
